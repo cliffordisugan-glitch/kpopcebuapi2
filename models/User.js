@@ -23,7 +23,7 @@ const userSchema = new mongoose.Schema(
     },
     ticketNumber: {
       type: String,
-      default: undefined,
+      default: "",
       trim: true
     }
   },
