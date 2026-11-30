@@ -29,6 +29,7 @@ exports.register = async (req, res) => {
       email: normalizedEmail,
       password: hashedPassword,
       userType: "user",
+      group: null,
       memberStatus: "inactive",
       ticketNumber: null
     });
@@ -96,6 +97,7 @@ exports.login = async (req, res) => {
         lastName: user.lastName,
         email: user.email,
         userType: user.userType || "user",
+        group: user.group || "",
         memberStatus: status,
         ticketNumber: assignedTicket
       }

@@ -1,10 +1,18 @@
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 
+const ALLOWED_GROUPS = ['Red', 'Yellow', 'Red Guest', 'Yellow Guest'];
+
 const normalizeTicket = (ticketNumber) => {
   if (typeof ticketNumber !== 'string') return null;
   const trimmed = ticketNumber.trim();
   return trimmed.length > 0 ? trimmed : null;
+};
+
+const normalizeGroup = (group) => {
+  if (typeof group !== 'string') return null;
+  const trimmed = group.trim();
+  return ALLOWED_GROUPS.includes(trimmed) ? trimmed : null;
 };
 
 // GET /api/admin/users
@@ -20,7 +28,7 @@ exports.getAllUsers = async (req, res) => {
 // POST /api/admin/users
 exports.createUser = async (req, res) => {
   try {
-    const { firstName, lastName, email, password, userType, memberStatus, ticketNumber } = req.body;
+    const { firstName, lastName, email, password, userType, group, memberStatus, ticketNumber } = req.body;
 
     if (!firstName || !lastName || !email) {
       return res.status(400).json({ message: 'First name, last name, and email are required.' });
@@ -39,6 +47,7 @@ exports.createUser = async (req, res) => {
       email: normalizedEmail,
       password: hashedPassword,
       userType: userType === 'admin' ? 'admin' : 'user',
+      group: normalizeGroup(group),
       memberStatus: memberStatus === 'active' ? 'active' : 'inactive',
       ticketNumber: normalizeTicket(ticketNumber)
     });
@@ -54,13 +63,14 @@ exports.createUser = async (req, res) => {
 // PUT /api/admin/users/:id
 exports.updateUser = async (req, res) => {
   try {
-    const { firstName, lastName, email, password, userType, memberStatus, ticketNumber } = req.body;
+    const { firstName, lastName, email, password, userType, group, memberStatus, ticketNumber } = req.body;
 
     const updates = {
       firstName: String(firstName).trim(),
       lastName: String(lastName).trim(),
       email: String(email).trim().toLowerCase(),
       userType: userType === 'admin' ? 'admin' : 'user',
+      group: normalizeGroup(group),
       memberStatus: memberStatus === 'active' ? 'active' : 'inactive',
       ticketNumber: normalizeTicket(ticketNumber)
     };

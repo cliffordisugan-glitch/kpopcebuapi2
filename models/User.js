@@ -11,6 +11,11 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user"
     },
+    group: {
+      type: String,
+      enum: ["Red", "Yellow", "Red Guest", "Yellow Guest", null],
+      default: null
+    },
     memberStatus: {
       type: String,
       enum: ["active", "inactive"],
