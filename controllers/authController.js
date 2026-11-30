@@ -29,9 +29,9 @@ exports.register = async (req, res) => {
       email: normalizedEmail,
       password: hashedPassword,
       userType: "user",
-      group: null,
+      group: "",
       memberStatus: "inactive",
-      ticketNumber: null
+      ticketNumber: ""
     });
 
     return res.status(201).json({
@@ -42,6 +42,7 @@ exports.register = async (req, res) => {
         lastName: user.lastName,
         email: user.email,
         userType: user.userType,
+        group: user.group || "",
         memberStatus: user.memberStatus,
         ticketNumber: user.ticketNumber || ""
       }
