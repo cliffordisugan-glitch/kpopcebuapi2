@@ -13,8 +13,8 @@ const userSchema = new mongoose.Schema(
     },
     group: {
       type: String,
-      enum: ["Red", "Yellow", "Red Guest", "Yellow Guest", null],
-      default: null
+      enum: ["", "Red", "Yellow", "Red Guest", "Yellow Guest"],
+      default: ""
     },
     memberStatus: {
       type: String,
