@@ -5,12 +5,14 @@ require("dotenv").config();
 
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const adminUserRoutes = require('./routes/adminUserRoutes');
 
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
+app.use('/api/admin/users', adminUserRoutes);
 
 mongoose.connect(process.env.MONGODB_STRING || "mongodb://localhost:27017/kpopcebu");
 mongoose.connection.once("open", () => console.log("Connected to MongoDB"));
