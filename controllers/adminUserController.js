@@ -1,5 +1,11 @@
-const bcrypt = require('bcryptjs');
-const User = require('../models/User');
+const bcrypt = require('bcrypt');
+const User = require('../models/Users');
+
+const normalizeTicket = (ticketNumber) => {
+  if (typeof ticketNumber !== 'string') return null;
+  const trimmed = ticketNumber.trim();
+  return trimmed.length > 0 ? trimmed : null;
+};
 
 // GET /api/admin/users
 exports.getAllUsers = async (req, res) => {
@@ -16,20 +22,25 @@ exports.createUser = async (req, res) => {
   try {
     const { firstName, lastName, email, password, userType, memberStatus, ticketNumber } = req.body;
 
-    const existing = await User.findOne({ email });
+    if (!firstName || !lastName || !email) {
+      return res.status(400).json({ message: 'First name, last name, and email are required.' });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
       return res.status(400).json({ message: 'Email already exists.' });
     }
 
     const hashedPassword = await bcrypt.hash(password || 'KpopCebu123!', 10);
     const created = await User.create({
-      firstName,
-      lastName,
-      email,
+      firstName: String(firstName).trim(),
+      lastName: String(lastName).trim(),
+      email: normalizedEmail,
       password: hashedPassword,
-      userType: userType || 'user',
-      memberStatus: memberStatus || 'inactive',
-      ticketNumber: ticketNumber || ''
+      userType: userType === 'admin' ? 'admin' : 'user',
+      memberStatus: memberStatus === 'active' ? 'active' : 'inactive',
+      ticketNumber: normalizeTicket(ticketNumber)
     });
 
     const safeUser = created.toObject();
@@ -46,16 +57,16 @@ exports.updateUser = async (req, res) => {
     const { firstName, lastName, email, password, userType, memberStatus, ticketNumber } = req.body;
 
     const updates = {
-      firstName,
-      lastName,
-      email,
-      userType,
-      memberStatus,
-      ticketNumber
+      firstName: String(firstName).trim(),
+      lastName: String(lastName).trim(),
+      email: String(email).trim().toLowerCase(),
+      userType: userType === 'admin' ? 'admin' : 'user',
+      memberStatus: memberStatus === 'active' ? 'active' : 'inactive',
+      ticketNumber: normalizeTicket(ticketNumber)
     };
 
-    if (password && password.trim() !== '') {
-      updates.password = await bcrypt.hash(password, 10);
+    if (password && String(password).trim() !== '') {
+      updates.password = await bcrypt.hash(String(password), 10);
     }
 
     const updated = await User.findByIdAndUpdate(

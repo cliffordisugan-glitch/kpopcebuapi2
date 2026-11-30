@@ -1,6 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
+const User = require("../models/Users");
 
 exports.register = async (req, res) => {
   try {
@@ -30,7 +30,7 @@ exports.register = async (req, res) => {
       password: hashedPassword,
       userType: "user",
       memberStatus: "inactive",
-      ticketNumber: "none assigned"
+      ticketNumber: null
     });
 
     return res.status(201).json({
@@ -42,7 +42,7 @@ exports.register = async (req, res) => {
         email: user.email,
         userType: user.userType,
         memberStatus: user.memberStatus,
-        ticketNumber: user.ticketNumber
+        ticketNumber: user.ticketNumber || ""
       }
     });
   } catch (error) {
@@ -72,7 +72,7 @@ exports.login = async (req, res) => {
     }
 
     const status = user.memberStatus || "inactive";
-    const assignedTicket = user.ticketNumber || "none assigned";
+    const assignedTicket = user.ticketNumber || "";
 
     const token = jwt.sign(
       {

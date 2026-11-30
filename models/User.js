@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema(
     },
     ticketNumber: {
       type: String,
-      default: "none assigned",
+      default: null,
       trim: true
     }
   },
